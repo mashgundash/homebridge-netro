@@ -2,115 +2,168 @@
   "pluginAlias": "Netro",
   "pluginType": "platform",
   "singular": true,
+  "headerDisplay": "Every Netro device is identified by the serial number shown in the Netro app (Settings → Device → Serial). That serial is also the API key. Netro allows **2000 API calls per device and per day**, which is why the polling interval starts at 5 minutes.",
+  "footerDisplay": "The general settings are used as a fallback whenever a device does not define its own values.",
   "schema": {
     "type": "object",
     "properties": {
-      "locale": {
-        "title": "Language / Langue",
+      "name": {
         "type": "string",
-        "oneOf": [
-          {
-            "title": "Auto (detect system)",
-            "const": "auto"
-          },
-          {
-            "title": "English",
-            "const": "en"
-          },
-          {
-            "title": "Fran\u00e7ais",
-            "const": "fr"
-          }
-        ],
-        "default": "auto",
-        "description": "UI strings and default accessory names in this language."
+        "title": "Platform name",
+        "default": "Netro",
+        "minLength": 1,
+        "description": "Name used for this platform in the Homebridge log."
       },
       "devices": {
-        "title": "Netro Devices / Appareils Netro",
         "type": "array",
-        "description": "Add one or more Netro devices (Spark/Sprite/Pixie/Stream/Whisperer/Lapland S1).",
+        "title": "Netro devices",
+        "description": "One entry per Netro device: an irrigation controller (Spark, Sprite, Pixie, Stream) or a Whisperer soil sensor.",
         "items": {
-          "title": "Netro Device",
           "type": "object",
-          "required": [
-            "serial"
-          ],
+          "title": "Device",
           "properties": {
             "serial": {
-              "title": "Device Serial (API Key)",
               "type": "string",
-              "description": "Serial number as shown in the Netro app (acts as API key)."
+              "title": "Serial number (API key)",
+              "placeholder": "0011aabbccdd",
+              "pattern": "^\\S+$",
+              "description": "Serial shown in the Netro app under Settings → Device. Spaces are not allowed."
             },
             "name": {
-              "title": "Custom Name (optional)",
               "type": "string",
-              "description": "Optional label used for logs; accessory names are auto-derived."
+              "title": "Custom name",
+              "placeholder": "Netro Spark 1",
+              "description": "Optional. Used in the Homebridge log; the Home app shows the zone name."
             },
             "type": {
-              "title": "Device Type",
               "type": "string",
+              "title": "Device type",
+              "placeholder": "Auto (detect)",
               "oneOf": [
                 {
                   "title": "Auto (detect)",
-                  "const": "auto"
+                  "enum": [
+                    "auto"
+                  ]
                 },
                 {
-                  "title": "Controller (Spark/Sprite/Pixie/Stream)",
-                  "const": "controller"
+                  "title": "Irrigation controller (Spark, Sprite, Pixie, Stream)",
+                  "enum": [
+                    "controller"
+                  ]
                 },
                 {
-                  "title": "Soil Sensor (Whisperer)",
-                  "const": "sensor"
-                },
-                {
-                  "title": "Lamp (Lapland S1)",
-                  "const": "lamp"
+                  "title": "Soil sensor (Whisperer)",
+                  "enum": [
+                    "sensor"
+                  ]
                 }
               ],
-              "default": "auto",
-              "description": "Pick the device family if auto detection fails."
+              "description": "Leave on Auto unless detection picks the wrong family."
             },
             "includeZones": {
-              "title": "Expose Only These Zones",
               "type": "array",
-              "description": "List of zone indices to expose (e.g. [1,3]). Leave empty to expose all.",
+              "title": "Expose only these zones",
               "items": {
-                "type": "number",
-                "minimum": 0
-              }
+                "type": "integer",
+                "minimum": 1,
+                "title": "Zone number"
+              },
+              "description": "Leave empty to expose every zone. One zone number per line, as numbered in the Netro app."
             },
             "defaultDurationMinutes": {
-              "title": "Default Watering Duration (minutes) \u2014 override",
-              "type": "number",
+              "type": "integer",
+              "title": "Manual watering duration for this device (minutes)",
               "minimum": 1,
-              "default": 5,
-              "description": "Default manual run duration for this device (minutes)."
+              "maximum": 60,
+              "placeholder": "5",
+              "description": "Overrides the general default below. HomeKit caps a valve duration at 60 minutes."
             }
           }
-        },
-        "default": [],
-        "addButtonText": "ADD ANOTHER DEVICE / AJOUTER UN AUTRE APPAREIL"
+        }
       },
       "defaultDurationMinutes": {
-        "title": "Global Default Watering Duration (minutes)",
-        "type": "number",
+        "type": "integer",
+        "title": "Default watering duration (minutes)",
         "minimum": 1,
+        "maximum": 60,
         "default": 5,
-        "description": "Used when a device-specific override is not provided."
+        "description": "Used for every device that does not define its own duration. HomeKit caps a valve duration at 60 minutes."
       },
       "pollInterval": {
-        "title": "Status Polling Interval (seconds)",
-        "type": "number",
-        "minimum": 30,
-        "default": 60,
-        "description": "How frequently to poll the Netro API for status updates."
+        "type": "integer",
+        "title": "Status polling interval (seconds)",
+        "minimum": 300,
+        "maximum": 3600,
+        "default": 600,
+        "description": "Netro allows 2000 API calls per device and per day. At 600 s the plugin uses about 144 of them."
+      },
+      "suspendDays": {
+        "type": "integer",
+        "title": "Suspension length (days)",
+        "minimum": 1,
+        "maximum": 100,
+        "default": 1,
+        "description": "Number of days applied by the \"No Watering\" switch. Netro offers no way to cancel a suspension, so the switch turns itself back off."
       },
       "autoPruneAccessories": {
-        "title": "Auto-prune removed zones/accessories",
         "type": "boolean",
+        "title": "Remove accessories for zones that no longer exist",
         "default": true,
-        "description": "Unregister hidden zones when includeZones changes so Apple Home reflects changes without manual reset."
+        "description": "A zone is only removed after the controller that owns it has reported it missing twice in a row, never while the device is unreachable, and never because a serial is missing from this configuration — a typo there would cost you the pairing."
+      },
+      "layout": {
+        "type": "string",
+        "title": "Accessory layout",
+        "default": "legacy",
+        "oneOf": [
+          {
+            "title": "One accessory per zone (default, keeps existing pairings)",
+            "enum": [
+              "legacy"
+            ]
+          },
+          {
+            "title": "One irrigation accessory grouping every zone",
+            "enum": [
+              "grouped"
+            ]
+          }
+        ],
+        "description": "\"Grouped\" uses different HomeKit identifiers: the grouped accessory has to be added to the Home app, and the per-zone accessories are kept so that switching back restores them."
+      },
+      "apiVersion": {
+        "type": "string",
+        "title": "Netro API version",
+        "default": "v1",
+        "oneOf": [
+          {
+            "title": "v1 — authenticate with the device serial (default)",
+            "enum": [
+              "v1"
+            ]
+          },
+          {
+            "title": "v2 — authenticate with an account API key",
+            "enum": [
+              "v2"
+            ]
+          }
+        ],
+        "description": "Some recent Netro devices only answer on v2. Untested by the author: keep v1 unless v1 fails."
+      },
+      "apiKey": {
+        "type": "string",
+        "title": "Account API key",
+        "description": "Only for API v2, and only with a single device configured: v2 sends this key instead of the device serial, so it cannot tell two controllers apart. Leaving it empty falls back to v1. Generated on netrohome.com under Account → API Key.",
+        "condition": {
+          "functionBody": "return model.apiVersion === 'v2';"
+        },
+        "format": "password"
       }
-    }
+    },
+    "required": [
+      "name"
+    ]
   }
 }

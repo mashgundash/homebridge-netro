@@ -1,61 +1,59 @@
 {
   "name": "homebridge-netro",
+  "version": "2.0.0",
   "displayName": "Netro",
-  "version": "0.3.2",
-  "description": "Homebridge plugin for Netro (Spark, Sprite, Pixie, Stream, Whisperer, Lapland S1) \u2014 manual watering in minutes, zone filtering, multi-device, FR/EN.",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/mashgundash/homebridge-netro.git"
+  "description": "Control Netro Spark, Sprite, Pixie and Stream watering zones and read Whisperer soil data from Apple Home.",
+  "main": "index.js",
+  "author": {
+    "name": "Régis Jehl",
+    "url": "https://github.com/mashgundash"
   },
-  "author": "Mash Media",
+  "license": "MIT",
   "keywords": [
-    "homebridge-plugin",
+    "garden",
     "homebridge",
-    "netro",
+    "homebridge-plugin",
+    "homekit",
     "irrigation",
+    "netro",
+    "pixie",
+    "spark",
     "sprinkler",
-    "sensor",
-    "light"
+    "sprite",
+    "stream",
+    "supports-hap",
+    "watering",
+    "whisperer"
   ],
   "engines": {
-    "node": ">=18.0.0",
-    "homebridge": ">=1.6.0"
+    "node": "^22.10.0 || ^24.0.0",
+    "homebridge": "^1.8.0 || ^2.0.0-beta.0"
   },
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
   "files": [
-    "dist",
-    "src",
+    "index.js",
+    "platform.js",
+    "lib/",
     "config.schema.json",
-    "README.md",
     "CHANGELOG.md",
     "LICENSE",
-    "tsconfig.json"
+    "README.md",
+    "README.fr.md"
   ],
   "scripts": {
-    "build": "tsc -p .",
-    "prepare": "npm run build",
-    "prepublishOnly": "npm run build"
+    "test": "node --test"
   },
-  "devDependencies": {
-    "typescript": "^5.5.4",
-    "@types/node": "^20.12.12"
-  },
-  "homebridge": {
-    "pluginType": "platform",
-    "alias": "Netro",
-    "schema": "config.schema.json",
-    "changelog": "https://unpkg.com/homebridge-netro/CHANGELOG.md"
-  },
-  "funding": {
-    "type": "paypal",
-    "url": "https://paypal.me/mashgundash"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mashgundash/homebridge-netro.git"
   },
   "bugs": {
     "url": "https://github.com/mashgundash/homebridge-netro/issues"
   },
   "homepage": "https://github.com/mashgundash/homebridge-netro#readme",
+  "funding": {
+    "type": "paypal",
+    "url": "https://paypal.me/mashgundash"
+  },
   "publishConfig": {
     "access": "public"
   }
