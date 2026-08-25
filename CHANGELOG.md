@@ -2,6 +2,18 @@
 
 All notable changes to **homebridge-netro** are documented here.
 
+## 2.0.3 – 2026-08-25
+
+### Fixed
+
+- **Restored the `supports-hap` keyword.** It had been removed in the previous
+  release on the mistaken belief that declaring it alone marked the plugin as
+  incompatible with Matter. It does not — it simply means no Matter badge is
+  shown, which is correct here: Homebridge bridges HAP accessories to Matter by
+  itself, and `supports-matter` is reserved for plugins that register Matter
+  accessories of their own. Verification also requires at least one transport
+  keyword, so removing it broke that check. No functional change.
+
 ## 2.0.2 – 2026-08-25
 
 ### Fixed
