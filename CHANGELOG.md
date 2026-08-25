@@ -2,6 +2,21 @@
 
 All notable changes to **homebridge-netro** are documented here.
 
+## 2.0.1 – 2026-08-25
+
+### Fixed — credential exposure
+
+- **The device serial no longer appears in full in the logs.** On Netro's public API the serial
+  *is* the account key: it is enough on its own to start and stop the watering. When no custom
+  name was set, it was printed in the default log label at `info` level, and Homebridge logs are
+  routinely pasted into GitHub issues. Every log path now prints `****` followed by the last four
+  characters — enough to tell two controllers apart, useless to anyone reading the report.
+  Reported during Homebridge verification.
+
+  The accessory identity is untouched: UUIDs are still derived from the raw serial, so no paired
+  accessory loses its room, its name or its automations. Only new installations that set neither a
+  custom name nor a name on the Netro side will see the shorter default label.
+
 ## 2.0.0 – 2026-08-24
 
 Full rewrite of the runtime. **Existing accessories keep their HomeKit identity**: the seed used

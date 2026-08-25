@@ -194,13 +194,13 @@ class NetroPlatform {
         continue;
       }
       if (seen.has(serial)) {
-        this.log.error('[Config] Serial %s is listed twice — only the first entry is used.', serial);
+        this.log.error('[Config] Serial %s is listed twice — only the first entry is used.', util.maskSerial(serial));
         continue;
       }
       seen.add(serial);
 
       const customName = String(entry.name == null ? '' : entry.name).trim() || null;
-      const label = customName || `Netro ${serial}`;
+      const label = customName || `Netro ${util.maskSerial(serial)}`;
 
       let configuredType = String(entry.type || 'auto').trim().toLowerCase();
       if (configuredType === 'lamp') {
@@ -697,7 +697,7 @@ class NetroPlatform {
 
   _buildGrouped(device, state, apiDevice, entries) {
     const uuid = this.hap.uuid.generate(uuidSeeds.irrigation(device.serial));
-    const name = util.sanitizeName(device.customName || apiDevice.name || device.label, `Netro ${device.serial}`);
+    const name = util.sanitizeName(device.customName || apiDevice.name || device.label, 'Netro');
     const accessory = this._ensureAccessory(uuid, name, this.hap.Categories.SPRINKLER, 'grouped');
     this._setContext(accessory, 'deviceSerial', device.serial);
     this._setContext(accessory, 'kind', 'irrigation');
@@ -802,7 +802,7 @@ class NetroPlatform {
 
   _ensureControllerAccessory(device, state, apiDevice) {
     const uuid = this.hap.uuid.generate(uuidSeeds.controller(device.serial));
-    const name = util.sanitizeName(device.customName || apiDevice.name || device.label, `Netro ${device.serial}`);
+    const name = util.sanitizeName(device.customName || apiDevice.name || device.label, 'Netro');
     const accessory = this._ensureAccessory(uuid, name, this.hap.Categories.SWITCH, 'legacy');
     this._setContext(accessory, 'deviceSerial', device.serial);
     this._setContext(accessory, 'kind', 'controller');
@@ -1349,9 +1349,9 @@ class NetroPlatform {
       return;
     }
     if (reason) {
-      this.log.warn('[Netro] %s marked as not responding in HomeKit — %s.', serial, reason);
+      this.log.warn('[Netro] %s marked as not responding in HomeKit — %s.', util.maskSerial(serial), reason);
     } else {
-      this.log.info('[Netro] %s is responding again.', serial);
+      this.log.info('[Netro] %s is responding again.', util.maskSerial(serial));
     }
   }
 
@@ -1409,7 +1409,7 @@ class NetroPlatform {
       this.log.warn('[Cache] "%s" belongs to Netro device %s, which is not in the configuration. '
         + 'It is kept as it is: if that device really is gone, remove the accessory from the '
         + 'Homebridge settings page. Check the serial first — a typo looks exactly the same here.',
-      accessory.displayName, serial);
+      accessory.displayName, util.maskSerial(serial));
     }
   }
 

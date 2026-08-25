@@ -1,6 +1,6 @@
 {
   "name": "homebridge-netro",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "displayName": "Netro",
   "description": "Control Netro Spark, Sprite, Pixie and Stream watering zones and read Whisperer soil data from Apple Home.",
   "main": "index.js",
