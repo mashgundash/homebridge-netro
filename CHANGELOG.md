@@ -2,6 +2,18 @@
 
 All notable changes to **homebridge-netro** are documented here.
 
+## 2.0.2 – 2026-08-25
+
+### Fixed
+
+- **The plugin no longer advertises itself as incompatible with Matter.** The
+  `supports-hap` keyword was declared on its own. The Homebridge UI treats any
+  transport declaration as complete, so declaring HAP alone amounts to stating
+  that the plugin does not support Matter — which is wrong: Homebridge 2.x
+  bridges HAP accessories to Matter with no involvement from the plugin. Both
+  transport keywords are now absent, which leaves the plugin neutral and still
+  treated as HAP. Nothing changes in how it works.
+
 ## 2.0.1 – 2026-08-25
 
 ### Fixed — credential exposure
